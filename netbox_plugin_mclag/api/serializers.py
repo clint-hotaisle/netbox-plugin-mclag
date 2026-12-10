@@ -30,7 +30,7 @@ class NestedMcLagSerializer(WritableNestedSerializer):
 
     class Meta:
         model = McLag
-        fields = ('id', 'name', 'url', 'name', 'lag_id', 'interfaces')
+        fields = ('id', 'url', 'name', 'lag_id', 'interfaces')
 
 #
 # Regular serializers

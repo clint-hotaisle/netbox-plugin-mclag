@@ -16,6 +16,7 @@ class McDomain(NetBoxModel):
     def get_absolute_url(self):
         return reverse('plugins:netbox_plugin_mclag:mcdomain', args=[self.pk])
     class Meta:
+        ordering = ('name', 'pk')
         verbose_name="Multi-Chassis Domain"
         verbose_name_plural="Multi-Chassis Domains"
 
@@ -38,5 +39,6 @@ class McLag(NetBoxModel):
     def get_absolute_url(self):
         return reverse('plugins:netbox_plugin_mclag:mclag', args=[self.pk])
     class Meta:
+        ordering = ('name', 'pk')
         verbose_name="Multi-Chassis Link Aggregation Group"
         verbose_name_plural="Multi-Chassis Link Aggregation Groups"

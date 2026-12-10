@@ -2,16 +2,18 @@ from netbox.api.viewsets import NetBoxModelViewSet, NetBoxReadOnlyModelViewSet
 
 from .. import models
 from .serializers import McLagSerializer, McDomainSerializer, McInterfaceSerializer
-from ..filtersets import McInterfaceFilterSet
+from ..filtersets import McDomainFilterSet, McInterfaceFilterSet, McLagFilterSet
 from dcim.models import Interface
 
 class McDomainViewSet(NetBoxModelViewSet):
-    queryset = models.McDomain.objects.prefetch_related('devices', 'tags')
+    queryset = models.McDomain.objects.prefetch_related('devices', 'tags').order_by('name', 'pk')
     serializer_class = McDomainSerializer
+    filterset_class = McDomainFilterSet
 
 class McLagViewSet(NetBoxModelViewSet):
-    queryset = models.McLag.objects.prefetch_related('mc_domain', 'tags')
+    queryset = models.McLag.objects.prefetch_related('mc_domain', 'interfaces', 'tags').order_by('name', 'pk')
     serializer_class = McLagSerializer
+    filterset_class = McLagFilterSet
 
 class McInterfaceViewSet(NetBoxReadOnlyModelViewSet):
     # Force disabling of brief mode that is implemented in the BriefModeMixin.
