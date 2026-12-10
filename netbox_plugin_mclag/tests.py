@@ -75,3 +75,31 @@ class RelationshipAPITest(TestCase):
         )
         self.assertHttpStatus(response, 400)
         self.assertFalse(McDomain.objects.filter(name='Invalid domain').exists())
+
+    def test_list_endpoints_return_ordered_results(self):
+        self.grant_permissions()
+        domain_b = McDomain.objects.create(name='Domain B', domain_id='2')
+        domain_a = McDomain.objects.create(name='Domain A', domain_id='1')
+        domain_a.devices.set(self.devices)
+
+        lag_b = McLag.objects.create(name='LAG B', lag_id='20', mc_domain=domain_a)
+        lag_a = McLag.objects.create(name='LAG A', lag_id='10', mc_domain=domain_a)
+        lag_a.interfaces.set(self.interfaces)
+
+        domains_response = self.client.get(reverse('plugins-api:netbox_plugin_mclag-api:mcdomain-list'))
+        self.assertHttpStatus(domains_response, 200)
+        self.assertEqual(
+            [item['name'] for item in domains_response.json()['results']],
+            [domain_a.name, domain_b.name],
+        )
+
+        lags_response = self.client.get(reverse('plugins-api:netbox_plugin_mclag-api:mclag-list'))
+        self.assertHttpStatus(lags_response, 200)
+        self.assertEqual(
+            [item['name'] for item in lags_response.json()['results']],
+            [lag_a.name, lag_b.name],
+        )
+
+        interfaces_response = self.client.get(reverse('plugins-api:netbox_plugin_mclag-api:interface-list'))
+        self.assertHttpStatus(interfaces_response, 200)
+        self.assertEqual(interfaces_response.json()['count'], len(self.interfaces))
